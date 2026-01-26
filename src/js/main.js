@@ -1,98 +1,93 @@
 import 'the-new-css-reset/css/reset.css';
 import '../styles/style.css';
 
-// VARIABLES DEL CÓDIGO:
-// seleccionar los elementos del DOM
-const score = document.querySelector('.score');
-const number = document.querySelector('.number');
-const message = document.querySelector('.message');
-const guessInput = document.querySelector('.guess');
-const again = document.querySelector('.again');
-const spanHighscore = document.querySelector('.highscore');
-console.log(spanHighscore, spanHighscore.textContent);
+// DEFINIR MIS CONSTANTES Y VARIABLES -> EL ESTADO DE MI APP
+const INIT_SCORE = 30;
+const MAX_NUMBER = 100;
+let score;
+let highscore;
+let secretNumber;
 
-// selecciona el checkbutton clase check del DOM
+// SELECCIONAR ELEMENTOS DEL DOM
 const btnCheck = document.querySelector('.check');
-// console.log(btnCheck);
+const inputNumber = document.querySelector('.guess');
+const message = document.querySelector('.message');
+const number = document.querySelector('.number');
+const scoreLabel = document.querySelector('.score');
+const spanHighscore = document.querySelector('.highscore');
+const btnAgain = document.querySelector('.again');
+const pBetween = document.querySelector('.between');
 
-// empieza el programa
-// quiero un numero aleatorio entre 1 y 20
-const randomNumber = Math.trunc(Math.random() * 20) + 1;
-Number.textContent = randomNumber;
-//let score = 20;
-let highscore = Number(spanHighscore.textContent);
-
-// al hacer click en el checkbuttom saca una ventana de alerta
-// btnCheck.addEventListener('click', function () {
-//   alert('Has hecho click en el botón Check!');
-// });
 // EVENTOS DEL CÓDIGO
-//obtener texto introducido a traves del input check y cambiamos el tipo de dato a number
+
+// si yo pulso el boton btnCheck saco un mensaje por consola
 btnCheck.addEventListener('click', function () {
-  const guess = Number(guessInput.value);
-  console.log(guess, typeof guess);
-  again.addEventListener('click', initGame);
-
-  //función reiniciar:
-  function initGame() {
-    score.textContent = 20;
-    number.textContent = '?';
-    message.textContent = 'Start guessing...';
-    document.body.style.backgroundColor = '#222';
-    number.style.width = '15rem';
-    number.style.backgroundColor = '#ffffffff';
-    number.style.fontSize = '6rem';
-    guessInput.value = '';
-    btnCheck.disabled = false;
-  }
-  document.querySelector('.again').addEventListener('click', initGame);
-
-  // BUCLE:
-  // si no se introduce un numero
-  if (!guess) {
-    message.textContent = 'No has introducido ningun numero';
-  }
-
-  // si se introduce un numero
-  else if (guess === randomNumber) {
-    message.textContent = 'Felicidades, has ganado!';
-    number.textContent = randomNumber;
-    document.body.style.backgroundColor = '#00b731ff';
+  // obtengo el valor del inputNumber
+  const guessNumber = Number(inputNumber.value);
+  // si no han introducido nada, muestro un mensaje
+  if (!guessNumber) {
+    message.textContent = ':no_entry:️ No number!';
+  } else if (guessNumber === secretNumber) {
+    message.textContent = ':tada: Correct Number!';
     number.style.fontSize = '9rem';
-    number.style.width = '20rem';
-    number.style.backgroundColor = '#fff200ff';
-    if (score.textContent > highscore) {
-      highscore = score.textContent;
+    number.style.backgroundColor = '#ffff00';
+    number.style.width = '22rem';
+    document.body.style.backgroundColor = '#60b347';
+    if (score >= highscore) {
+      highscore = score;
       spanHighscore.textContent = highscore;
-      message.textContent = 'Nuevo record!';
+      message.textContent = ':tada: Correct Number! Record!';
+      // lo guardo en localStorage
+      localStorage.setItem('highscore', highscore);
     }
-  }
-
-  // si el numero introducido es menor que el numero aleatorio
-  else if (guess < randomNumber) {
-    if (score.textContent > 1) {
-      message.textContent = 'El numero es mayor';
-      score.textContent--;
-    } else {
-      message.textContent = 'Has perdido';
-      document.body.style.backgroundColor = '#ff0000ff';
-      number.textContent = 'X';
-      score.textContent = 0;
+  } else if (guessNumber >= secretNumber) {
+    if (score === 1) {
+      message.textContent = ':chart_with_upwards_trend: Too high! Game over!';
       btnCheck.disabled = true;
-    }
-  }
-
-  // si el numero introducido es mayor que el numero aleatorio
-  else if (guess > randomNumber) {
-    if (score.textContent > 1) {
-      message.textContent = 'El numero es menor';
-      score.textContent--;
-    } else {
-      message.textContent = 'Has perdido';
-      document.body.style.backgroundColor = '#ff0000ff';
+      document.body.style.backgroundColor = '#bb4949';
       number.textContent = 'X';
-      score.textContent = 0;
-      btnCheck.disabled = true;
+    } else {
+      message.textContent = ':chart_with_upwards_trend: Too high!';
     }
+    score--;
+    scoreLabel.textContent = score;
+  } else if (guessNumber < secretNumber) {
+    if (score === 1) {
+      message.textContent = ':chart_with_upwards_trend: Too low! Game over!';
+      btnCheck.disabled = true;
+      document.body.style.backgroundColor = '#bb4949';
+      number.textContent = 'X';
+    } else {
+      message.textContent = ':chart_with_upwards_trend: Too low!';
+    }
+    score--;
+    scoreLabel.textContent = score;
   }
 });
+
+btnAgain.addEventListener('click', initGame);
+
+function initGame() {
+  btnCheck.disabled = false;
+  score = INIT_SCORE;
+  scoreLabel.textContent = score;
+  message.textContent = 'Start guessing...';
+  number.textContent = '?';
+  number.style.fontSize = '6rem';
+  number.style.backgroundColor = '#fff';
+  number.style.width = '15rem';
+  document.body.style.backgroundColor = '#222';
+  inputNumber.value = '';
+  pBetween.textContent = `(Between 1 and ${MAX_NUMBER})`;
+
+  // genero número aleatorio entre 1 y MAX_NUMBER
+  secretNumber = Math.floor(Math.random() * MAX_NUMBER + 1);
+  number.textContent = secretNumber;
+
+  highscore = Number(spanHighscore.textContent);
+  // TODO: oBtener el highscore de localStorage
+  highscore = Number(localStorage.getItem('highscore')) || 0;
+  spanHighscore.textContent = highscore;
+}
+
+initGame();
